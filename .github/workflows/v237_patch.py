@@ -1,0 +1,548 @@
+# MyBox v237 patch (fresh rewrite, external file)
+# Base: build231 (Node24 builtin, plugins verified) + list 1-12 + reading fixes
+# Reading: GB18030 decode, no detail flash, bottom bar visible, episode theme color
+import pathlib, re
+root = pathlib.Path('src')
+def rep(p, old, new, cnt=1, must=True):
+    s = p.read_text(); n = s.count(old)
+    if must: assert n == cnt, (str(p), old[:70], n)
+    if n: p.write_text(s.replace(old, new, cnt))
+    return n
+
+# APP 自动横竖屏开关: 关掉锁定竖屏
+ba = root/'app/src/main/kotlin/com/github/avbox/osc/ui/base/BaseActivity.kt'
+rep(ba, """            val configuration = super.getResources().configuration
+            return ActivityInfo.SCREEN_ORIENTATION_SENSOR""",
+"""            val configuration = super.getResources().configuration
+            return if (com.github.avbox.osc.util.KV.get("mybox_auto_rotate", true)) {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }""")
+for rel in ['app/src/main/kotlin/com/github/avbox/osc/ui/LivePlayActivity.kt',
+            'app/src/main/kotlin/com/github/avbox/osc/ui/DetailActivity.kt']:
+    p = root/rel
+    s = p.read_text()
+    s = s.replace("ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE",
+                  "(if (com.github.avbox.osc.util.KV.get(\"mybox_auto_rotate\", true)) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)")
+    p.write_text(s)
+
+ps = root/'shared/ui/src/jvmSharedMain/kotlin/com/github/avbox/osc/ui/page/PreferenceSettingsPage.kt'
+rep(ps, """                    SettingsCard(SettingsCardPosition.LAST) {
+                        var osdOn by remember { mutableStateOf(com.github.avbox.osc.util.KV.get("mybox_osd_enabled", true)) }""",
+"""                    SettingsCard(SettingsCardPosition.MIDDLE) {
+                        var osdOn by remember { mutableStateOf(com.github.avbox.osc.util.KV.get("mybox_osd_enabled", true)) }""")
+rep(ps, """                            onCheckedChange = { osdOn = it; com.github.avbox.osc.util.KV.put("mybox_osd_enabled", it) },
+                        )
+                    }
+                }""",
+"""                            onCheckedChange = { osdOn = it; com.github.avbox.osc.util.KV.put("mybox_osd_enabled", it) },
+                        )
+                    }
+                    SettingsCard(SettingsCardPosition.LAST) {
+                        var autoRotate217 by remember { mutableStateOf(com.github.avbox.osc.util.KV.get("mybox_auto_rotate", true)) }
+                        SettingsSwitchRow(
+                            title = "APP 自动横竖屏",
+                            leadingIconRes = Res.drawable.ic_play_kernel,
+                            subtitle = "开着手机转 APP 跟着转，关掉锁定竖屏",
+                            checked = autoRotate217,
+                            onCheckedChange = { autoRotate217 = it; com.github.avbox.osc.util.KV.put("mybox_auto_rotate", it) },
+                        )
+                    }
+                }""")
+
+
+# 点书直接跳: bookDirect extra, 详情加载完自动点第一章同页进阅读/播放
+jump = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/Jump.kt'
+rep(jump, "fun Context.jumpToDetail(id: String?, sourceKey: String?, title: String?, picture: String?, collect: Boolean = false, direct: Boolean = false) {",
+          "fun Context.jumpToDetail(id: String?, sourceKey: String?, title: String?, picture: String?, collect: Boolean = false, direct: Boolean = false, bookDirect: Boolean = false) {")
+rep(jump, '    bundle.putBoolean("collect", collect)',
+          '    bundle.putBoolean("collect", collect)\n    bundle.putBoolean("bookDirect", bookDirect)')
+
+vc = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/VodCardAction.kt'
+rep(vc, """        is VodCardTarget.Detail -> jumpToDetail(
+            target.video.id,
+            target.video.sourceKey,
+            target.video.name,
+            target.video.pic,
+        )""",
+"""        is VodCardTarget.Detail -> {
+            val bean217 = ApiConfig.get().getSource(target.video.sourceKey)
+            val text217 = ((bean217?.name ?: "") + " " + (bean217?.key ?: "") + " " +
+                (bean217?.api ?: "")).lowercase()
+            val book217 = listOf(
+                "阅读", "书源", "小说", "legado", "book", "多聚阅听", "番茄小说",
+                "127.0.0.1:2595", "127.0.0.1:2611", "127.0.0.1:13100",
+            ).any { text217.contains(it) }
+            jumpToDetail(
+                target.video.id,
+                target.video.sourceKey,
+                target.video.name,
+                target.video.pic,
+                bookDirect = book217,
+            )
+        }""")
+
+da = root/'app/src/main/kotlin/com/github/avbox/osc/ui/DetailActivity.kt'
+rep(da, """                    if (dramaDirect) {
+                        vm.onEpisodeClick(info.playIndex.coerceIn(0, list.size - 1))
+                        kotlinx.coroutines.delay(300)
+                        vm.onFullScreenToggleRequested(true, playbackFacts())
+                    }""",
+"""                    if (dramaDirect) {
+                        vm.onEpisodeClick(info.playIndex.coerceIn(0, list.size - 1))
+                        kotlinx.coroutines.delay(300)
+                        vm.onFullScreenToggleRequested(true, playbackFacts())
+                    } else if (intent?.getBooleanExtra("bookDirect", false) == true) {
+                        vm.onEpisodeClick(info.playIndex.coerceIn(0, list.size - 1))
+                    }""")
+
+# 清坏 node24 残留 + Node DNS 兜底
+app = root/'app/src/main/kotlin/com/github/avbox/osc/base/App.kt'
+s = app.read_text()
+assert 'class App : Application()' in s
+if 'node24-arm64' not in s:
+    s = s.replace("    override fun onCreate() {\n        super.onCreate()",
+"""    override fun onCreate() {
+        super.onCreate()
+        runCatching {
+            val bad217 = java.io.File(filesDir, "bin/node24-arm64")
+            if (bad217.exists()) bad217.delete()
+        }""", 1)
+    app.write_text(s)
+
+pm = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/PluginMarket.kt'
+s = pm.read_text()
+s = s.replace('pb.environment()["HOME"] = context.filesDir.absolutePath',
+              'pb.environment()["HOME"] = context.filesDir.absolutePath\n            pb.environment()["NODE_OPTIONS"] = "--dns-result-order=ipv4first"')
+s = s.replace('pb63.environment()["HOME"] = context.filesDir.absolutePath',
+              'pb63.environment()["HOME"] = context.filesDir.absolutePath\n                    pb63.environment()["NODE_OPTIONS"] = "--dns-result-order=ipv4first"')
+pm.write_text(s)
+
+
+
+# 章节 id@章名: 走源服务接口取正文, 多候选端点
+rep(ws, """                } else {
+                    text = url
+                }""",
+"""                } else if (url.contains("@")) {
+                    val itemId218 = url.substringBefore("@")
+                    val base218 = try {
+                        val u218 = java.net.URL(sourceApi67)
+                        u218.protocol + "://" + u218.host + if (u218.port > 0) ":" + u218.port else ""
+                    } catch (e: Exception) { "http://127.0.0.1:2611" }
+                    val cands218 = listOf(
+                        base218 + "/api/chapter?item_id=" + itemId218,
+                        base218 + "/api/chapter?book_id=&item_id=" + itemId218,
+                        base218 + "/api/content?item_id=" + itemId218,
+                        base218 + "/chapter?item_id=" + itemId218,
+                    )
+                    var raw218 = ""
+                    for (cand218 in cands218) {
+                        try {
+                            val c218 = URL(cand218).openConnection() as HttpURLConnection
+                            c218.connectTimeout = 8000
+                            c218.readTimeout = 8000
+                            c218.setRequestProperty("User-Agent", "Mozilla/5.0")
+                            if (c218.responseCode in 200..399) {
+                                raw218 = c218.inputStream.bufferedReader(Charsets.UTF_8).readText()
+                                if (raw218.length > 200) break
+                            }
+                        } catch (e: Exception) { }
+                    }
+                    text = try {
+                        val o218 = JSONObject(raw218)
+                        val ch218 = o218.optJSONObject("chapter") ?: o218.optJSONObject("data") ?: o218
+                        val paras218 = ch218.optJSONArray("paragraphs")
+                        if (paras218 != null && paras218.length() > 0) {
+                            (0 until paras218.length()).joinToString("\\n\\n") { paras218.optString(it) }
+                        } else {
+                            ch218.optString("content").ifEmpty { ch218.optString("text") }
+                                .ifEmpty { o218.optString("content") }.ifEmpty { raw218 }
+                        }
+                    } catch (e: Exception) { raw218 }
+                    if (text.length <= 200) {
+                        text = "正文没取到（源接口没返回内容）。\\n\\n已试接口：\\n" + cands218.joinToString("\\n")
+                    }
+                } else {
+                    text = url
+                }""")
+# 标题去掉 id@
+rep(ws, "                    text = name.ifEmpty { bookTitle }",
+        "                    text = name.substringAfter(\"@\", name).ifEmpty { bookTitle }")
+# 底栏按钮显形: 深底白字加粗
+rep(ws, """                        setTextColor(0xFFFFFFFF.toInt())
+                        setBackgroundColor(0x00000000)
+                        visibility = android.view.View.VISIBLE""",
+"""                        setTextColor(0xFFFFFFFF.toInt())
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setBackgroundColor(0xFF263238.toInt())
+                        visibility = android.view.View.VISIBLE""")
+
+# 首页重叠: 分类行加顶部间距, hero 下方留白
+hp = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/HomePage.kt'
+rep(hp, "                            modifier = Modifier.padding(start = navStart),\n                        )\n                    }\n                    if (rec.state != HomePartitionState.Empty &&",
+        "                            modifier = Modifier.padding(start = navStart, top = 12.dp),\n                        )\n                    }\n                    if (rec.state != HomePartitionState.Empty &&")
+
+# 选集重复: 去掉标题行图标, 只留一行标题
+de = root/'shared/ui/src/jvmSharedMain/kotlin/com/github/avbox/osc/ui/DetailEpisodes.kt'
+rep(de, "            SectionTitleIcon(painterResource(Res.drawable.ic_detail_episodes))\n", "")
+
+ms = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/MainScreen.kt'
+s = ms.read_text()
+# 1 画面自适应不变形
+p = root/'app/src/main/kotlin/com/github/avbox/osc/player/host/RenderMeasure.kt'
+s = p.read_text()
+old = """            else -> {
+                // 默认自适应铺满全屏: 中心裁切填满容器, 不留黑边
+                if (videoWidth * h > w * videoHeight) {
+                    w = h * videoWidth / videoHeight
+                } else {
+                    h = w * videoHeight / videoWidth
+                }
+            }"""
+new = """            else -> {
+                if (videoWidth * h > w * videoHeight) {
+                    h = w * videoHeight / videoWidth
+                } else {
+                    w = h * videoWidth / videoHeight
+                }
+            }"""
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+# 2 阅读器正文候选接口扩充
+p = root/'app/src/main/kotlin/com/github/avbox/osc/ui/WebSourceActivity.kt'
+s = p.read_text()
+old = """                    val cands218 = listOf(
+                        base218 + "/api/chapter?item_id=" + itemId218,
+                        base218 + "/api/chapter?book_id=&item_id=" + itemId218,
+                        base218 + "/api/content?item_id=" + itemId218,
+                        base218 + "/chapter?item_id=" + itemId218,
+                    )"""
+new = """                    val apiBase220 = sourceApi67.substringBefore("?")
+                    val cands218 = listOf(
+                        apiBase220 + "?ac=play&id=" + java.net.URLEncoder.encode(url, "UTF-8"),
+                        apiBase220 + "?ac=play&id=" + itemId218,
+                        base218 + "/api/play?id=" + java.net.URLEncoder.encode(url, "UTF-8"),
+                        base218 + "/api/play?item_id=" + itemId218,
+                        base218 + "/play?id=" + itemId218,
+                        base218 + "/api/chapter/" + itemId218,
+                        base218 + "/api/book/chapter?item_id=" + itemId218,
+                        base218 + "/api/chapter?item_id=" + itemId218,
+                        base218 + "/api/content?item_id=" + itemId218,
+                        base218 + "/chapter?item_id=" + itemId218,
+                    )"""
+assert s.count(old) == 1
+s = s.replace(old, new)
+# 解析 play 返回 url 字段正文
+old = """                            ch218.optString("content").ifEmpty { ch218.optString("text") }
+                                .ifEmpty { o218.optString("content") }.ifEmpty { raw218 }"""
+new = """                            ch218.optString("content").ifEmpty { ch218.optString("text") }
+                                .ifEmpty { o218.optString("content") }
+                                .ifEmpty { o218.optString("url").takeIf { it.length > 200 } ?: "" }
+                                .ifEmpty { raw218 }"""
+assert s.count(old) == 1
+s = s.replace(old, new)
+p.write_text(s)
+# 3 阅读器照参考重做底栏
+p = root/'app/src/main/kotlin/com/github/avbox/osc/ui/WebSourceActivity.kt'
+s = p.read_text()
+old = """                val themes = listOf(
+                    0xFFF5EFE0.toInt() to 0xFF333333.toInt(),
+                    0xFFFFFFFF.toInt() to 0xFF222222.toInt(),
+                    0xFFDCE8D4.toInt() to 0xFF2E3B2E.toInt(),
+                    0xFF1A1A1A.toInt() to 0xFFCCCCCC.toInt(),
+                )"""
+new = """                val themes = listOf(
+                    0xFFF5EFE0.toInt() to 0xFF333333.toInt(),
+                    0xFFFFFFFF.toInt() to 0xFF222222.toInt(),
+                    0xFFE3F0E0.toInt() to 0xFF2E3B2E.toInt(),
+                    0xFFF9E3E8.toInt() to 0xFF4A2E35.toInt(),
+                    0xFF1E2B1E.toInt() to 0xFFC8D8C8.toInt(),
+                    0xFF1A1A6E.toInt() to 0xFFD8D8F0.toInt(),
+                    0xFF2A1A3E.toInt() to 0xFFE0D8F0.toInt(),
+                    0xFF000000.toInt() to 0xFFCCCCCC.toInt(),
+                )
+                val themeNames220 = listOf("羊皮纸", "纯白", "护眼绿", "淡粉", "墨绿", "深蓝", "深紫", "纯黑")"""
+assert s.count(old) == 1; s = s.replace(old, new)
+old = """                    text = name.substringAfter("@", name).ifEmpty { bookTitle }"""
+new = """                    text = "\\u2190  " + bookTitle"""
+assert s.count(old) == 1; s = s.replace(old, new)
+old = """                val barButtons72 = mutableListOf<android.widget.Button>()
+                fun barButton(label: String, action: () -> Unit): android.widget.Button {
+                    return android.widget.Button(this).apply {
+                        text = label
+                        textSize = 13f
+                        minimumHeight = (56 * resources.displayMetrics.density).toInt()
+                        setPadding(0, 0, 0, 0)
+                        setTextColor(0xFFFFFFFF.toInt())
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setBackgroundColor(0xFF263238.toInt())
+                        visibility = android.view.View.VISIBLE
+                        layoutParams = android.widget.LinearLayout.LayoutParams(0,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                        setOnClickListener { action() }
+                        barButtons72.add(this)
+                    }
+                }"""
+new = """                val barButtons72 = mutableListOf<android.widget.TextView>()
+                fun barButton(icon: String, label: String, action: () -> Unit): android.widget.TextView {
+                    return android.widget.TextView(this).apply {
+                        text = icon + "\\n" + label
+                        textSize = 12f
+                        gravity = android.view.Gravity.CENTER
+                        setPadding(0, 6, 0, 6)
+                        setTextColor(0xFF333333.toInt())
+                        visibility = android.view.View.VISIBLE
+                        isClickable = true
+                        layoutParams = android.widget.LinearLayout.LayoutParams(0,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                        setOnClickListener { action() }
+                        barButtons72.add(this)
+                    }
+                }"""
+assert s.count(old) == 1; s = s.replace(old, new)
+import re
+start = s.index('                bar.addView(barButton("朗读")')
+end = s.index('                root.addView(titleTv)')
+newbar = '''                bar.setBackgroundColor(0xFFF5EFE0.toInt())
+                bar.addView(barButton("\\uD83D\\uDD0A", "朗读") {
+                    if (ttsPlayer?.isPlaying == true) {
+                        ttsPlayer?.pause()
+                    } else if (ttsChunks.isNotEmpty() && ttsPos < ttsChunks.size && ttsPlayer != null) {
+                        ttsPlayer?.start()
+                    } else {
+                        ttsChunks = clean.chunked(280)
+                        ttsPos = 0
+                        Toast.makeText(this, "正在初始化语音引擎\\u2026", Toast.LENGTH_SHORT).show()
+                        playTtsChunk()
+                    }
+                })
+                bar.addView(barButton("\\u2630", "目录") { closeReader74(false); showChapterList(bookTitle, chapters, index) })
+                bar.addView(barButton("\\uD83D\\uDD16", "书签") {
+                    prefs.edit().putInt("bookmark_" + bookTitle, index).apply()
+                    Toast.makeText(this, "已摘录本页 \\u00B7 长按\\u201C笔记\\u201D查看全部", Toast.LENGTH_SHORT).show()
+                })
+                bar.addView(barButton("\\uD83D\\uDCDD", "笔记") {
+                    val bm220 = prefs.getInt("bookmark_" + bookTitle, -1)
+                    Toast.makeText(this, if (bm220 >= 0) "书签在第 " + (bm220 + 1) + " 章" else "暂无书签，点\\u201C书签\\u201D保存当前进度", Toast.LENGTH_SHORT).show()
+                })
+                bar.addView(barButton("\\uD83C\\uDFA8", "主题") {
+                    AlertDialog.Builder(this).setTitle("主题")
+                        .setItems(themeNames220.toTypedArray()) { _, which ->
+                            themeIdx = which
+                            prefs.edit().putInt("theme", themeIdx).apply()
+                            applyTheme()
+                        }.show()
+                })
+                bar.addView(barButton("\\u2699", "设置") {
+                    AlertDialog.Builder(this).setTitle("阅读设置 \\u00B7 字号 " + fontSize.toInt())
+                        .setItems(arrayOf("字号 \\u2212", "字号 \\uFF0B")) { _, which ->
+                            fontSize = if (which == 0) (fontSize - 1f).coerceAtLeast(14f)
+                                else (fontSize + 1f).coerceAtMost(28f)
+                            tv.textSize = fontSize
+                            prefs.edit().putFloat("font", fontSize).apply()
+                        }.show()
+                })
+                val progressRow220 = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        (36 * resources.displayMetrics.density).toInt())
+                }
+                fun progBtn220(label: String, action: () -> Unit): android.widget.TextView {
+                    return android.widget.TextView(this).apply {
+                        text = label
+                        textSize = 13f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(0xFF888888.toInt())
+                        isClickable = true
+                        layoutParams = android.widget.LinearLayout.LayoutParams(0,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                        setOnClickListener { action() }
+                    }
+                }
+                progressRow220.addView(progBtn220("上一章") {
+                    ttsPlayer?.release(); closeReader74(false)
+                    if (index > 0) openChapter(bookTitle, chapters, index - 1)
+                })
+                progressTv.layoutParams = android.widget.LinearLayout.LayoutParams(0,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, 2f)
+                progressTv.gravity = android.view.Gravity.CENTER
+                progressTv.text = (index + 1).toString() + "/" + chapters.size + "章"
+                progressRow220.addView(progressTv)
+                progressRow220.addView(progBtn220("下一章") {
+                    ttsPlayer?.release(); closeReader74(false)
+                    if (index < chapters.size - 1) openChapter(bookTitle, chapters, index + 1)
+                    else Toast.makeText(this, "已是最后一章", Toast.LENGTH_SHORT).show()
+                })
+'''
+s = s[:start] + newbar + s[end:]
+s = s.replace('                root.addView(progressTv)\n', '                root.addView(progressRow220)\n', 1)
+s = s.replace('                bar.setBackgroundColor(0xFF263238.toInt())\n                bar.visibility', '                bar.visibility', 1)
+old = """                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        (56 * resources.displayMetrics.density).toInt())"""
+new = """                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        (64 * resources.displayMetrics.density).toInt())"""
+assert s.count(old) == 1; s = s.replace(old, new)
+# 标题点击返回
+old = """                root.addView(titleTv)"""
+new = """                titleTv.isClickable = true
+                titleTv.setOnClickListener { closeReader74(true) }
+                root.addView(titleTv)"""
+assert s.count(old) == 1; s = s.replace(old, new)
+p.write_text(s)
+# 全屏强制横屏，不受自动横竖屏开关影响
+for rel in ['app/src/main/kotlin/com/github/avbox/osc/ui/LivePlayActivity.kt',
+            'app/src/main/kotlin/com/github/avbox/osc/ui/DetailActivity.kt']:
+    p = root/rel; s = p.read_text()
+    old = '(if (com.github.avbox.osc.util.KV.get("mybox_auto_rotate", true)) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)'
+    n = s.count(old)
+    s = s.replace(old, 'ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE')
+    p.write_text(s); print(rel, n)
+# 评分角标只显示数字评分，更新集数不冒充评分
+p = root/'shared/ui/src/jvmSharedMain/kotlin/com/github/avbox/osc/ui/components/VodCard.kt'
+s = p.read_text()
+old = '    return scoreText.takeIf { it.toFloatOrNull() != 0f }'
+new = '    val plain221 = scoreText.toFloatOrNull()\n    return if (plain221 != null && plain221 != 0f && plain221 <= 10f) scoreText else null'
+assert s.count(old) == 1; p.write_text(s.replace(old, new))
+# 首页分类胶囊左边距
+p = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/HomePage.kt'
+s = p.read_text()
+old = 'modifier = Modifier.padding(start = navStart, top = 12.dp),'
+new = 'modifier = Modifier.padding(start = if (navStart > 16.dp) navStart else 16.dp, top = 12.dp),'
+assert s.count(old) == 1; p.write_text(s.replace(old, new))
+# 更新说明
+p = root/'app/src/main/kotlin/com/github/avbox/osc/ui/page/MainScreen.kt'
+s = p.read_text()
+
+def rep2(path, old, new, cnt=1):
+    p = pathlib.Path(path); s = p.read_text()
+    assert s.count(old) == cnt, (path, old[:60], s.count(old))
+    p.write_text(s.replace(old, new))
+rep2(h,'onLineClick = host::onFlagClick,','onLineClick = host::onFlagClick, onDownload = host::onDownload,',2)
+rep2(h,'    onLineClick: (String) -> Unit,','    onLineClick: (String) -> Unit,\n    onDownload: () -> Unit = {},')
+rep2(h,'''                    .clickable {
+                        if (hasLines) {
+                            lineSheetOpen = true
+                        } else {
+                            PlatformToast.show(noLineText)
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "\\u2304  \\u7ebf\\u8def",''','''                    .clickable { onDownload() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "\\u2b07  \\u4e0b\\u8f7d",''')
+rep2('src/app/src/main/kotlin/com/github/avbox/osc/ui/DetailScreen.kt','        override fun onMusic() {','''        override fun onDownload() {
+            val info = vm.vodInfo
+            val ep = info?.seriesMap?.get(info.playFlag)?.getOrNull(info.playIndex)
+            val url = ep?.url.orEmpty()
+            if (!url.startsWith("http")) {
+                android.widget.Toast.makeText(activity, "这一集需要先播放解析后才能下载", android.widget.Toast.LENGTH_SHORT).show(); return
+            }
+            val name = ((info?.name ?: "MyBox") + "-" + (ep?.name ?: "")).replace(Regex("[^\\\\w\\\\u4e00-\\\\u9fa5-]"), "_") + ".mp4"
+            val req = android.app.DownloadManager.Request(android.net.Uri.parse(url))
+                .setTitle(name).setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "MyBox/" + name)
+            (activity.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager).enqueue(req)
+            android.widget.Toast.makeText(activity, "开始下载到 Download/MyBox", android.widget.Toast.LENGTH_SHORT).show()
+        }
+        override fun onMusic() {''')
+rep2('src/app/src/main/kotlin/com/github/avbox/osc/ui/page/DramaPage.kt','val order = listOf(settled, settled + 1)','val order = listOf(settled, settled + 1, settled + 2)')
+
+import pathlib as _pl
+_h=_pl.Path('src/shared/ui/src/jvmSharedMain/kotlin/com/github/avbox/osc/ui/DetailHero.kt');_s=_h.read_text()
+_s=_s.replace('val pink213 = Color(0xFFF2A7C3)','val pink213 = MaterialTheme.colorScheme.primary')
+_h.write_text(_s)
+# changelog + version
+_p=_pl.Path('src/app/src/main/kotlin/com/github/avbox/osc/ui/page/MainScreen.kt');_s=_p.read_text()
+_s=_s.replace('"1.57.11\\n直播视频默认铺满再修','"1.57.27\\n清单1-12：自适应不变形、全屏横屏、自动横竖屏开关、下载、短剧预载、点书直跳阅读、阅读器底栏。\\n\\n" +\n                                "1.57.11\\n直播视频默认铺满再修',1)
+_s=_s.replace('KV.put("mybox_seen_changelog", "1.57.11")','KV.put("mybox_seen_changelog", "1.57.32")')
+_s=_s.replace('!= "1.57.11"','!= "1.57.32"')
+_p.write_text(_s)
+print('v232 ok')
+
+# --- v237 reading fixes ---
+ws = root/'app/src/main/kotlin/com/github/avbox/osc/ui/WebSourceActivity.kt'
+# 1 正文解码: UTF-8严格解, 失败/乱码多切GB18030 (笔趣阁等GBK源站)
+rep(ws, "    private fun openChapter(",
+"""    private fun decode237(b: ByteArray): String {
+        val u = try {
+            java.nio.charset.Charset.forName("UTF-8").newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                .decode(java.nio.ByteBuffer.wrap(b)).toString()
+        } catch (e: Exception) { null }
+        if (u != null && u.count { it == '\\uFFFD' } * 50 < u.length + 50) return u
+        return String(b, java.nio.charset.Charset.forName("GB18030"))
+    }
+
+    private fun openChapter(""")
+n1 = rep(ws, "?.bufferedReader(Charsets.UTF_8)?.readText() ?: \"\"",
+             "?.readBytes()?.let { decode237(it) } ?: \"\"", must=False)
+n2 = rep(ws, "raw218 = c218.inputStream.bufferedReader(Charsets.UTF_8).readText()",
+             "raw218 = decode237(c218.inputStream.readBytes())", must=False)
+assert n1 + n2 >= 1, ('decode anchors', n1, n2)
+print('decode237 anchors', n1, n2)
+
+# 2 底部按钮真可见: 深底白字粗体, 只留文字标签, 栏高68dp
+rep(ws, 'text = icon + "\\n" + label', 'text = label', must=False)
+rep(ws, "setTextColor(0xFF333333.toInt())",
+        "setTextColor(0xFFFFFFFF.toInt())\n                        setTypeface(null, android.graphics.Typeface.BOLD)\n                        setBackgroundColor(0xFF263238.toInt())", must=False)
+rep(ws, "bar.setBackgroundColor(0xFFF5EFE0.toInt())",
+        "bar.setBackgroundColor(0xFF263238.toInt())\n                bar.visibility = android.view.View.VISIBLE\n                bar.elevation = 24f", must=False)
+rep(ws, "(64 * resources.displayMetrics.density).toInt()",
+        "(68 * resources.displayMetrics.density).toInt()", must=False)
+# 进度行文字改深色粗体, 在浅色正文底上看得清
+rep(ws, "setTextColor(0xFF888888.toInt())",
+        "setTextColor(0xFF333333.toInt())\n                        setTypeface(null, android.graphics.Typeface.BOLD)", must=False)
+
+# 3 点书不闪详情: bookDirect时详情页先隐形, 自动点章后恢复, 8秒兜底恢复
+da = root/'app/src/main/kotlin/com/github/avbox/osc/ui/DetailActivity.kt'
+rep(da, "        findViewById<androidx.compose.ui.platform.ComposeView>(R.id.compose_view).setContent {",
+"""        if (intent?.getBooleanExtra("bookDirect", false) == true) {
+            window.decorView.alpha = 0f
+            android.widget.Toast.makeText(this, "打开阅读\\u2026", android.widget.Toast.LENGTH_SHORT).show()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                { window.decorView.alpha = 1f }, 8000)
+        }
+        findViewById<androidx.compose.ui.platform.ComposeView>(R.id.compose_view).setContent {""")
+rep(da, """                    } else if (intent?.getBooleanExtra("bookDirect", false) == true) {
+                        vm.onEpisodeClick(info.playIndex.coerceIn(0, list.size - 1))
+                    }""",
+"""                    } else if (intent?.getBooleanExtra("bookDirect", false) == true) {
+                        vm.onEpisodeClick(info.playIndex.coerceIn(0, list.size - 1))
+                        window.decorView.alpha = 1f
+                    }""", must=False)
+
+# 4 选集粉色跟主题
+de = root/'shared/ui/src/jvmSharedMain/kotlin/com/github/avbox/osc/ui/DetailEpisodes.kt'
+s = rd(de); n = s.count('Color(0xFFF2A7C3)')
+assert n >= 1, ('episode pink', n)
+wr(de, s.replace('Color(0xFFF2A7C3)', 'MaterialTheme.colorScheme.primary'))
+print('episode pink replaced', n)
+
+# 5 版本号 -> 1.57.32 + 更新说明
+cnt = 0
+for p in list((root/'app/src').rglob('*.kt')) + list(root.rglob('*.kts')) + list(root.rglob('*.properties')) + list((root/'shared').rglob('*.kt')):
+    s = rd(p); s2 = s
+    for old in ('1.57.31', '1.57.27', '1.57.26'):
+        s2 = s2.replace(old, '1.57.32')
+    if s2 != s:
+        wr(p, s2); cnt += 1
+print('version files', cnt)
+for p in root.rglob('MainScreen.kt'):
+    s = rd(p)
+    anchor = '"1.57.32\\n清单1-12'
+    if anchor in s and 'Node回231' not in s:
+        s = s.replace(anchor, '"1.57.32\\nNode回231插件全起、阅读乱码修复、点书直跳不闪详情、阅读器底部按钮、选集跟主题色\\n\\n1.57.27\\n清单1-12', 1)
+        wr(p, s); print('notes in', p)
+print('v237 patch ok')
+
