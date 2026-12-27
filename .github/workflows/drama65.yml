@@ -1,0 +1,37 @@
+name: Build MyDuanJu APK v0.0.02
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: OOIUa/hongguo-android
+          path: src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Patch name and version
+        run: |
+          cd src
+          grep -rl "有个果" app/src/main/res/values* 2>/dev/null | xargs -r sed -i 's/有个果/My短剧/g'
+          sed -i 's/versionName = "[^"]*"/versionName = "0.0.02"/' app/build.gradle.kts || true
+          sed -i "s/versionName = '[^']*'/versionName = '0.0.02'/" app/build.gradle.kts || true
+          grep -n versionName app/build.gradle.kts | head
+      - name: Build
+        run: |
+          cd src
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-parallel
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" ../MyDuanJu-0.0.02.apk
+          ls -lh ../MyDuanJu-0.0.02.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create myduanju-0.0.02 MyDuanJu-0.0.02.apk --repo ${{ github.repository }} --title "My短剧 0.0.02" --notes "My短剧重做第一版：红果开源底子，沉浸刷剧" || gh release upload myduanju-0.0.02 MyDuanJu-0.0.02.apk --repo ${{ github.repository }} --clobber
