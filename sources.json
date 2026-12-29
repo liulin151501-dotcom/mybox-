@@ -1,0 +1,260 @@
+{
+ "sources": [
+  {
+   "name": "hongguo",
+   "file": "hongguo.py",
+   "type": "PY",
+   "size": 379734,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "绿果短剧",
+   "file": "绿果短剧.py",
+   "type": "PY",
+   "size": 7462,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "小姐姐",
+   "file": "小姐姐.py",
+   "type": "PY",
+   "size": 15082,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "旺旺",
+   "file": "旺旺.py",
+   "type": "PY",
+   "size": 13040,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "哆啦新番社",
+   "file": "哆啦新番社.py",
+   "type": "PY",
+   "size": 8513,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "Pomo4K",
+   "file": "Pomo4K.py",
+   "type": "PY",
+   "size": 10191,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "B影视",
+   "file": "B影视.py",
+   "type": "PY",
+   "size": 55043,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "PTT",
+   "file": "PTT.py",
+   "type": "PY",
+   "size": 35887,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "MissKon",
+   "file": "MissKon.py",
+   "type": "PY",
+   "size": 4925,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "星芽短剧",
+   "file": "星芽短剧.py",
+   "type": "PY",
+   "size": 20140,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "独播库",
+   "file": "独播库.py",
+   "type": "PY",
+   "size": 19065,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "厂长",
+   "file": "厂长.py",
+   "type": "PY",
+   "size": 26261,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "金牌",
+   "file": "金牌.py",
+   "type": "PY",
+   "size": 15967,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "瓜子",
+   "file": "瓜子.py",
+   "type": "PY",
+   "size": 17812,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "韩小圈",
+   "file": "韩小圈.py",
+   "type": "PY",
+   "size": 12509,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "荐片",
+   "file": "荐片.py",
+   "type": "PY",
+   "size": 13223,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "咖啡",
+   "file": "咖啡.py",
+   "type": "PY",
+   "size": 28149,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "爱动漫",
+   "file": "爱动漫.py",
+   "type": "PY",
+   "size": 16985,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "动漫巴士",
+   "file": "动漫巴士.py",
+   "type": "PY",
+   "size": 22480,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "动漫共和国",
+   "file": "动漫共和国.py",
+   "type": "PY",
+   "size": 32168,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "次元城",
+   "file": "次元城.py",
+   "type": "PY",
+   "size": 20271,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "稀饭动漫",
+   "file": "稀饭动漫.py",
+   "type": "PY",
+   "size": 36299,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "咕噜",
+   "file": "咕噜.py",
+   "type": "PY",
+   "size": 25231,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "剧下饭",
+   "file": "剧下饭.py",
+   "type": "PY",
+   "size": 18604,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "橘汁",
+   "file": "橘汁.py",
+   "type": "PY",
+   "size": 39864,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "歪比巴卜",
+   "file": "歪比巴卜.py",
+   "type": "PY",
+   "size": 12254,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "豆瓣推荐",
+   "file": "豆瓣推荐.py",
+   "type": "PY",
+   "size": 17526,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "AkiAnime",
+   "file": "AkiAnime.py",
+   "type": "PY",
+   "size": 15839,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "AniCh",
+   "file": "AniCh.py",
+   "type": "PY",
+   "size": 18767,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "Gimy剧迷",
+   "file": "Gimy剧迷.py",
+   "type": "PY",
+   "size": 15440,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "PPNIX",
+   "file": "PPNIX.py",
+   "type": "PY",
+   "size": 13545,
+   "desc": "",
+   "installs": 0
+  },
+  {
+   "name": "4k影视",
+   "file": "4k影视.py",
+   "type": "PY",
+   "size": 3580,
+   "desc": "",
+   "installs": 0
+  }
+ ]
+}
