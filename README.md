@@ -6,9 +6,9 @@
 
 只点播 + 直播 + 短剧 + 音乐，包小，和完整版共存。
 
-**最新版：[下载 MyBoxLite-0.8.2.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.8.2/MyBoxLite-0.8.2.apk)**
+**最新版：[下载 MyBoxLite-0.8.3.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.8.3/MyBoxLite-0.8.3.apk)**
 
-[精简版全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=lite-v)
+[全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=lite-v)
 
 ## 📺 MyBox 完整版
 
@@ -16,15 +16,15 @@
 
 **最新版：[下载 MyBox-1.57.94.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/v1.57.94/MyBox-1.57.94.apk)**
 
-[完整版全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=v1.57)
+[全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=v1.57)
 
 ## 🎬 My短剧
 
 单独的短剧 App，红果沉浸连刷。
 
-**最新版：[下载 MyDuanJu-0.0.46.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.46/MyDuanJu-0.0.46.apk)**
+**最新版：[下载 MyDuanJu-1.0.1.5.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-1.0.1.5/MyDuanJu-1.0.1.5.apk)**
 
-[短剧全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=myduanju-)
+[全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=myduanju-)
 
 ---
 
