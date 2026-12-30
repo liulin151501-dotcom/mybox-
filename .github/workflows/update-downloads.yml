@@ -38,7 +38,7 @@ jobs:
                        lambda t: re.match(r"v\d+\.\d+", t) is not None, "v1.57"),
               "drama": ("🎬 My短剧",
                         "单独的短剧 App，红果沉浸连刷。",
-                        lambda t: t.startswith("myduanju-") and t != "myduanju-update",
+                        lambda t: t.startswith("myduanju-0."),
                         "myduanju-"),
           }
 
