@@ -4,7 +4,7 @@ on:
     types: [published]
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "7 * * * *"
 permissions:
   contents: write
 jobs:
