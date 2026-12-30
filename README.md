@@ -22,7 +22,7 @@
 
 单独的短剧 App，红果沉浸连刷。
 
-**最新版：[下载 MyDuanJu-1.0.1.5.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-1.0.1.5/MyDuanJu-1.0.1.5.apk)**
+**最新版：[下载 MyDuanJu-0.0.47.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.47/MyDuanJu-0.0.47.apk)**
 
 [全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=myduanju-)
 
