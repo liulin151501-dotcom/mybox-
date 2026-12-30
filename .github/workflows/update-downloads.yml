@@ -1,0 +1,80 @@
+name: Update downloads page
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate README download categories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases?per_page=100",
+              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                       "Accept": "application/vnd.github+json"})
+          releases = json.load(urllib.request.urlopen(req))
+
+          def version_key(tag):
+              return [int(x) for x in re.findall(r"\d+", tag)]
+
+          cats = {
+              "lite": ("📱 MyBox 精简版（Lite）",
+                       "只点播 + 直播 + 短剧 + 音乐，包小，和完整版共存。",
+                       lambda t: t.startswith("lite-v"), "lite-v"),
+              "full": ("📺 MyBox 完整版",
+                       "点播、直播、短剧、音乐、阅读、插件中心全功能。",
+                       lambda t: re.match(r"v\d+\.\d+", t) is not None, "v1.57"),
+              "drama": ("🎬 My短剧",
+                        "单独的短剧 App，红果沉浸连刷。",
+                        lambda t: t.startswith("myduanju-") and t != "myduanju-update",
+                        "myduanju-"),
+          }
+
+          lines = ["# MyBox 下载", "",
+                   "三个 App 分开下载，点下面链接直接下载安装包，不用翻发布列表。", ""]
+          for key, (title, desc, match, query) in cats.items():
+              best = None
+              for rel in releases:
+                  tag = rel.get("tag_name", "")
+                  if not match(tag):
+                      continue
+                  apk = next((a for a in rel.get("assets", [])
+                              if a["name"].endswith(".apk")), None)
+                  if apk is None:
+                      continue
+                  if best is None or version_key(tag) > version_key(best[0]):
+                      best = (tag, apk)
+              lines += [f"## {title}", "", desc, ""]
+              if best:
+                  tag, apk = best
+                  lines.append(f"**最新版：[下载 {apk['name']}]"
+                               f"({apk['browser_download_url']})**")
+              else:
+                  lines.append("暂无发布包")
+              lines += ["",
+                        f"[全部版本](https://github.com/{repo}/releases?q={query})",
+                        ""]
+          lines += ["---", "",
+                    "本页由发布自动更新，最新版链接始终指向各分类最新发布的安装包。", ""]
+          open("README.md", "w").write("\n".join(lines))
+          print("README regenerated")
+          PYEOF
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "更新下载分类页"
+          git push
