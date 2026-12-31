@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.myduanju.app",
-  "versionCode": 121,
-  "versionName": "0.0.58",
-  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.58/MyDuanJu-0.0.58.apk",
-  "sha256": "506d09b7261b7e89e40b6b35b10803c52fb5ad7df566f9911f961234bd0a801e",
+  "versionCode": 122,
+  "versionName": "0.0.59",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.59/MyDuanJu-0.0.59.apk",
+  "sha256": "b61a639abbe893bd8e8d8164e9e1c2a0456259d54b20b36da9064d10f0ff7ed4",
   "sizeBytes": 41263563,
   "minSdk": 24,
-  "notes": "My短剧 0.0.58：修复发布失败，更新清单改走仓库main的myduanju-update.json不再复用固定标签；打开续播以继续观看那部为准，99%也续这一集不跳推荐",
-  "publishedAt": "2026-12-31T18:53:49.254949+00:00"
+  "notes": "My短剧 0.0.59：打开直接续播上次未看完那集和集内进度，99%也续这一集不跳推荐，续播时不先拉推荐提速；启动海报首帧就绪即进不硬等2秒不黑屏，检查更新延后后台；上滑预载下两部、封面图片缓存、弹幕同屏限量更流畅",
+  "publishedAt": "2026-12-31T20:47:23.732420+00:00"
 }
