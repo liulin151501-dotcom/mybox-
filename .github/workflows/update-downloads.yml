@@ -4,7 +4,7 @@ on:
     types: [published]
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "7 * * * *"
 permissions:
   contents: write
 jobs:
@@ -20,11 +20,16 @@ jobs:
           import json, os, re, urllib.request
 
           repo = os.environ["GITHUB_REPOSITORY"]
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/releases?per_page=100",
-              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
-                       "Accept": "application/vnd.github+json"})
-          releases = json.load(urllib.request.urlopen(req))
+          releases = []
+          for page in range(1, 6):
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}",
+                  headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                           "Accept": "application/vnd.github+json"})
+              batch = json.load(urllib.request.urlopen(req))
+              if not batch:
+                  break
+              releases += batch
 
           def version_key(tag):
               return [int(x) for x in re.findall(r"\d+", tag)]
