@@ -6,7 +6,7 @@
 
 只点播 + 直播 + 短剧 + 音乐，包小，和完整版共存。
 
-**最新版：[下载 MyBoxLite-0.8.9.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.8.9/MyBoxLite-0.8.9.apk)**
+**最新版：[下载 MyBoxLite-0.8.40.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.8.40/MyBoxLite-0.8.40.apk)**
 
 [全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=lite-v)
 
@@ -22,7 +22,7 @@
 
 单独的短剧 App，红果沉浸连刷。
 
-**最新版：[下载 MyDuanJu-0.0.52.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.52/MyDuanJu-0.0.52.apk)**
+**最新版：[下载 MyDuanJu-0.0.55.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.55/MyDuanJu-0.0.55.apk)**
 
 [全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=myduanju-)
 
