@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "applicationId": "com.myduanju.app",
+  "versionCode": 121,
+  "versionName": "0.0.58",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.58/MyDuanJu-0.0.58.apk",
+  "sha256": "506d09b7261b7e89e40b6b35b10803c52fb5ad7df566f9911f961234bd0a801e",
+  "sizeBytes": 41263563,
+  "minSdk": 24,
+  "notes": "My短剧 0.0.58：修复发布失败，更新清单改走仓库main的myduanju-update.json不再复用固定标签；打开续播以继续观看那部为准，99%也续这一集不跳推荐",
+  "publishedAt": "2026-12-31T18:53:49.254949+00:00"
+}
