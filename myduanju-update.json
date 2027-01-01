@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.myduanju.app",
-  "versionCode": 128,
-  "versionName": "0.0.65",
-  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.65/MyDuanJu-0.0.65.apk",
-  "sha256": "2705986af0ea4e354e425e1169407167adf715d130187c6631f6202152d41e23",
+  "versionCode": 129,
+  "versionName": "0.0.66",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.66/MyDuanJu-0.0.66.apk",
+  "sha256": "94f3187d262d75abda907c1c01541eab31e3cd709e42ca6c04e24e700d0e0573",
   "sizeBytes": 41263563,
   "minSdk": 24,
-  "notes": "My短剧 0.0.65：弹幕时有时无修复（时长未到自动等、失败自动重试重挂，不用手动调），续播开播提速（不再等预载详情串行链，预载没就绪直接走快速路）",
-  "publishedAt": "2027-01-01T15:21:26.863113+00:00"
+  "notes": "My短剧 0.0.66：续播开播提速（查实6秒卡在取流线路串行逐条失败、成功线路常排第6；成功线路记住下次先走一条，无记忆时多线路并行竞速先到先播，启动不再预载续播卡抢网络），日志加取流/开流分段耗时",
+  "publishedAt": "2027-01-01T16:11:08.175952+00:00"
 }
