@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.myduanju.app",
-  "versionCode": 126,
-  "versionName": "0.0.63",
-  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.63/MyDuanJu-0.0.63.apk",
-  "sha256": "3d22c2ecb4d48b24266475914e2a303fedd5be9d0a781b7a183fef97cdfd14b7",
+  "versionCode": 127,
+  "versionName": "0.0.64",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.64/MyDuanJu-0.0.64.apk",
+  "sha256": "72a2ac844f3f3384946087f42158ff45e751cad0cd456536f21bb08928109191",
   "sizeBytes": 41263563,
   "minSdk": 24,
-  "notes": "My短剧 0.0.63：续播提速，启动不黑屏显海报色，启动页数据到就撤不等满，续播集预载",
-  "publishedAt": "2027-01-01T07:18:12.659285+00:00"
+  "notes": "My短剧 0.0.64：底部液态玻璃胶囊导航默认全开（原只澎湃OS默认），跟手放大气泡、选中变色，设置底栏样式仍可切经典",
+  "publishedAt": "2027-01-01T14:31:03.008496+00:00"
 }
