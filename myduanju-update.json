@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.myduanju.app",
-  "versionCode": 123,
-  "versionName": "0.0.60",
-  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.60/MyDuanJu-0.0.60.apk",
-  "sha256": "d453fbff0ba776aa0c609c70eee9c5b21b82f2f8ebd57d325004e9655dd85a87",
+  "versionCode": 124,
+  "versionName": "0.0.61",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.61/MyDuanJu-0.0.61.apk",
+  "sha256": "dab92bc533552fbb30f6cb3808054dbc7104b7e06fd2533e78b5ea4b0f1e07c2",
   "sizeBytes": 41263563,
   "minSdk": 24,
-  "notes": "My短剧 0.0.60：治冷启动慢，启动海报列表一到就撤不等视频首帧和超时，续播卡插入不再取消正在准备的播放，详情请求延后到开播后不抢取流，第一集vid回写历史和缓存下次走快速路；打开直接续播上次未看完那集和集内进度，99%也续这一集不跳推荐",
-  "publishedAt": "2026-12-31T21:04:57.082268+00:00"
+  "notes": "My短剧 0.0.61：桌面点开直接续播我的继续观看第一部含集内秒数，不再推另一部还要手动点；续播缓冲时先显海报不黑屏干等",
+  "publishedAt": "2027-01-01T06:36:48.758514+00:00"
 }
