@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "applicationId": "com.myduanju.app",
-  "versionCode": 125,
-  "versionName": "0.0.62",
-  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.62/MyDuanJu-0.0.62.apk",
-  "sha256": "1bf873a3f3b0418ccf8e34d203ec9527c7a80cdf417894db40a0e7795fa0534b",
+  "versionCode": 126,
+  "versionName": "0.0.63",
+  "apkUrl": "https://github.com/liulin151501-dotcom/mybox-/releases/download/myduanju-0.0.63/MyDuanJu-0.0.63.apk",
+  "sha256": "3d22c2ecb4d48b24266475914e2a303fedd5be9d0a781b7a183fef97cdfd14b7",
   "sizeBytes": 41263563,
   "minSdk": 24,
-  "notes": "My短剧 0.0.62：启动先读继续观看第一部直接续播含集内秒数，推荐流后加载不顶掉续播，日志带续播标记",
-  "publishedAt": "2027-01-01T06:53:45.535979+00:00"
+  "notes": "My短剧 0.0.63：续播提速，启动不黑屏显海报色，启动页数据到就撤不等满，续播集预载",
+  "publishedAt": "2027-01-01T07:18:12.659285+00:00"
 }
