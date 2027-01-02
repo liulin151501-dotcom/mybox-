@@ -6,7 +6,7 @@
 
 只点播 + 直播 + 短剧 + 音乐，包小，和完整版共存。
 
-**最新版：[下载 MyBoxLite-0.9.6.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.9.6/MyBoxLite-0.9.6.apk)**
+**最新版：[下载 MyBoxLite-0.9.30.apk](https://github.com/liulin151501-dotcom/mybox-/releases/download/lite-v0.9.30/MyBoxLite-0.9.30.apk)**
 
 [全部版本](https://github.com/liulin151501-dotcom/mybox-/releases?q=lite-v)
 
